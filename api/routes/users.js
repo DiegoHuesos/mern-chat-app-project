@@ -55,6 +55,20 @@ router.get("/", async (req, res) => {
   }
 });
 
+router.get("/search", async (req, res) => {
+  const query = typeof req.query.q === "string" ? req.query.q.trim() : "";
+  if (!query || query.length > 20) return res.json([]);
+  const literal = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  try {
+    const users = await User.find({
+      username: { $regex: literal, $options: "i" },
+    }).select("username").sort("username").limit(20).lean();
+    res.json(users);
+  } catch (error) {
+    res.status(500).json({ message: "Could not search users." });
+  }
+});
+
 //get all users
 router.get("/all", async (req, res) => {
   

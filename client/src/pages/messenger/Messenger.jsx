@@ -15,6 +15,10 @@ export default function Messenger() {
   const [newMessage, setNewMessage] = useState("");
   const [arrivalMessage, setArrivalMessage] = useState(null);
   const [onlineUsers, setOnlineUsers] = useState([]);
+  const [search, setSearch] = useState("");
+  const [matches, setMatches] = useState([]);
+  const [searchStatus, setSearchStatus] = useState("");
+  const [opening, setOpening] = useState(false);
   const socket = useRef();
   const { user } = useContext(AuthContext);
   const scrollRef = useRef();
@@ -58,13 +62,61 @@ export default function Messenger() {
     const getConversations = async () => {
       try {
         const res = await axios.get("/conversations/" + user._id);
-        setConversations(res.data);
+        setConversations((previous) => [
+          ...res.data,
+          ...previous.filter((entry) => !res.data.some((item) => item._id === entry._id)),
+        ]);
       } catch (err) {
         console.log(err);
       }
     };
     getConversations();
-  }, [user._id]);
+  }, [user._id, arrivalMessage]);
+
+  useEffect(() => {
+    const query = search.trim();
+    if (!query) return;
+    const controller = new AbortController();
+    const timeout = setTimeout(async () => {
+      try {
+        const { data } = await axios.get("/users/search", {
+          params: { q: query },
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
+        const results = data.filter((item) => item._id !== user._id);
+        setMatches(results);
+        setSearchStatus(results.length ? "" : "No matching users.");
+      } catch {
+        if (!controller.signal.aborted) setSearchStatus("Could not search users. Try again.");
+      }
+    }, 250);
+    return () => {
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [search, user._id]);
+
+  async function openConversation(receiverId) {
+    setOpening(true);
+    try {
+      const { data } = await axios.post("/conversations", {
+        senderId: user._id,
+        receiverId,
+      });
+      setConversations((previous) =>
+        previous.some((entry) => entry._id === data._id) ? previous : [...previous, data]
+      );
+      setCurrentChat(data);
+      setSearch("");
+      setMatches([]);
+      setSearchStatus("");
+    } catch {
+      setSearchStatus("Could not open the conversation. Try again.");
+    } finally {
+      setOpening(false);
+    }
+  }
 
   useEffect(() => {
     if (!currentChat) return;
@@ -115,9 +167,37 @@ export default function Messenger() {
       <div className="messenger">
         <div className="chatMenu">
           <div className="chatMenuWrapper">
-            <input placeholder="Search for friends" className="chatMenuInput" />
+            <input
+              aria-label="Search for friends"
+              placeholder="Search for friends"
+              className="chatMenuInput"
+              maxLength={20}
+              value={search}
+              disabled={opening}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setMatches([]);
+                setSearchStatus(event.target.value.trim() ? "Searching..." : "");
+              }}
+            />
+            {search.trim() && (
+              <div aria-label="Matching users">
+                {searchStatus && <p role="status">{searchStatus}</p>}
+                {matches.map((match) => (
+                  <button
+                    className="chatSearchResult"
+                    key={match._id}
+                    type="button"
+                    disabled={opening}
+                    onClick={() => openConversation(match._id)}
+                  >
+                    {match.username}
+                  </button>
+                ))}
+              </div>
+            )}
             {conversations.map((c) => (
-              <div onClick={() => setCurrentChat(c)}>
+              <div key={c._id} onClick={() => setCurrentChat(c)}>
                 <Conversation conversation={c} currentUser={user} />
               </div>
             ))}

@@ -90,3 +90,13 @@
     flex: 1px;
   }
 }
+
+.chatSearchResult {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  background: #f0f2f5;
+  text-align: left;
+  cursor: pointer;
+}

@@ -2,6 +2,24 @@
 
 A React chat frontend with an Express API, MongoDB message storage, and Socket.IO live delivery.
 
+## Screenshots
+
+### Registration
+
+![ChatApp registration screen with username, email, and password fields](docs/screenshots/registration.png)
+
+### Sign in
+
+![Sign-in screen with email and password fields](docs/screenshots/login.png)
+
+### Chat before selecting a conversation
+
+![ChatApp prompts the user to open a conversation](docs/screenshots/chat-empty-state.png)
+
+### Friend search
+
+![ChatApp shows a matching user after searching for Bob](docs/screenshots/friend-search.png)
+
 ## Run locally
 
 ### Requirements
@@ -58,5 +76,5 @@ In a separate persistence test, MongoDB Community Server 8.0.40 ran as a Windows
 ## Try a conversation
 
 1. Create two test accounts. Sign in with each account in a separate browser profile so the sessions have separate local storage.
-2. Create a conversation by posting both account IDs to `http://localhost:8800/api/conversations` as JSON with `senderId` and `receiverId`. Refresh both sessions and open the conversation.
-3. Send a message from one session. The API saves it to MongoDB before the sender emits the live Socket.IO event. Reload the recipient’s session and reopen the conversation to check the saved history.
+2. Type the other account's username in **Search for friends** and select the result. ChatApp opens the existing conversation or creates one.
+3. Send a message from one session. The API saves it to MongoDB before the sender emits the live Socket.IO event. The conversation appears in the recipient’s chat list when the message arrives. Open it to read the message, or reload and reopen it to check the saved history.
