@@ -1,6 +1,5 @@
 const express = require("express");
 const app = express();
-const mongoose = require("mongoose");
 const dotenv = require("dotenv");
 const helmet = require("helmet");
 const morgan = require("morgan");
@@ -13,20 +12,12 @@ const router = express.Router();
 const path = require("path");
 const connectDB = require('./config/db')
 
-/*
-mongoose.connect(
-  process.env.MONGO_URL,
-  { useNewUrlParser: true, useUnifiedTopology: true },
-  () => {
-    console.log("Connected to MongoDB");
-  }
-);
-*/
-connectDB();
+dotenv.config();
 
 app.use("/images", express.static(path.join(__dirname, "public/images")));
 
 //middleware
+app.use(require("cors")({ origin: "http://localhost:3000" }));
 app.use(express.json());
 app.use(helmet());
 app.use(morgan("common"));
@@ -58,6 +49,14 @@ app.use("/api/users", userRoute);
 app.use("/api/conversations", conversationRoute);
 app.use("/api/messages", messageRoute);
 
-app.listen(8800, () => {
-  console.log("Backend server is running! on port");
-});
+async function start() {
+  try {
+    await connectDB();
+    app.listen(8800, () => console.log("ChatApp API listening on port 8800"));
+  } catch (error) {
+    console.error("Could not start ChatApp API:", error.name === "Error" ? error.message : error.name);
+    process.exitCode = 1;
+  }
+}
+
+start();

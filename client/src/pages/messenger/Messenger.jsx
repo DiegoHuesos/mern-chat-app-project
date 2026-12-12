@@ -28,6 +28,7 @@ export default function Messenger() {
         createdAt: Date.now(),
       });
     });
+    return () => socket.current.disconnect();
   }, []);
 
   useEffect(() => {
@@ -37,12 +38,20 @@ export default function Messenger() {
   }, [arrivalMessage, currentChat]);
 
   useEffect(() => {
-    socket.current.emit("addUser", user._id);
-    socket.current.on("getUsers", (users) => {
+    const connection = socket.current;
+    const register = () => connection.emit("addUser", user._id);
+    connection.on("connect", register);
+    if (connection.connected) register();
+    const updateOnlineUsers = (users) => {
       setOnlineUsers(
-        user.followings.filter((f) => users.some((u) => u.userId === f))
+        (user.followings ?? []).filter((f) => users.some((u) => u.userId === f))
       );
-    });
+    };
+    connection.on("getUsers", updateOnlineUsers);
+    return () => {
+      connection.off("connect", register);
+      connection.off("getUsers", updateOnlineUsers);
+    };
   }, [user]);
 
   useEffect(() => {
@@ -58,9 +67,10 @@ export default function Messenger() {
   }, [user._id]);
 
   useEffect(() => {
+    if (!currentChat) return;
     const getMessages = async () => {
       try {
-        const res = await axios.get("/messages/" + currentChat?._id);
+        const res = await axios.get("/messages/" + currentChat._id);
         setMessages(res.data);
       } catch (err) {
         console.log(err);
@@ -81,15 +91,14 @@ export default function Messenger() {
       (member) => member !== user._id
     );
 
-    socket.current.emit("sendMessage", {
-      senderId: user._id,
-      receiverId,
-      text: newMessage,
-    });
-
     try {
       const res = await axios.post("/messages", message);
-      setMessages([...messages, res.data]);
+      socket.current.emit("sendMessage", {
+        senderId: user._id,
+        receiverId,
+        text: res.data.text,
+      });
+      setMessages((previous) => [...previous, res.data]);
       setNewMessage("");
     } catch (err) {
       console.log(err);

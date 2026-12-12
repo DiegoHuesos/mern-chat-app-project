@@ -1,18 +1,14 @@
 const mongoose = require('mongoose');
-const config = require('config');
-const db = config.get('mongoURI');
 
-const connectDB = async () => {
-    try {
-        await mongoose.connect(db, {
-            useUnifiedTopology: true,
-            useNewUrlParser: true
-        });
-    } catch (err) {
-        console.error(err.message)
-        // Exit process with failure
-        process.exit(1);
+function connectDB() {
+    const uri = process.env.MONGO_URI;
+    if (!uri) {
+        throw new Error('Set MONGO_URI before starting ChatApp.');
     }
+    return mongoose.connect(uri, {
+        useUnifiedTopology: true,
+        useNewUrlParser: true,
+    });
 }
 
-module.exports = connectDB;    
+module.exports = connectDB;
