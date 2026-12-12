@@ -6,11 +6,11 @@ A React chat frontend with an Express API, MongoDB message storage, and Socket.I
 
 ### Registration
 
-![ChatApp registration screen with username, email, and password fields](docs/screenshots/registration.png)
+![ChatApp registration screen with username, email, and password fields](docs/screenshots/registration-spaced-layout.png)
 
 ### Sign in
 
-![Sign-in screen with email and password fields](docs/screenshots/login.png)
+![Sign-in screen with email and password fields](docs/screenshots/login-spaced-layout.png)
 
 ### Chat before selecting a conversation
 
