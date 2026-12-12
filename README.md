@@ -24,7 +24,7 @@ A React chat frontend with an Express API, MongoDB message storage, and Socket.I
 
 ### Requirements
 
-- Node.js and npm. The local chat flow was tested with Node.js 24.14 and npm 11.11.
+- Node.js 22.12+ and npm. The local chat flow was tested with Node.js 24.14 and npm 11.11.
 - MongoDB Community Server, which is free to download and run locally for this project. The browser test used MongoDB 7.0.24. A MongoDB Atlas account is unnecessary for local development.
 - Two browser profiles if you want to test live delivery between separate accounts.
 
@@ -59,9 +59,9 @@ Run these commands in three separate terminals from the repository root.
 | --- | --- | --- |
 | Express API | `npm start --prefix api` | 8800 |
 | Socket.IO | `npm start --prefix socket` | 8900 |
-| React frontend | `npm start --prefix client` | 3000 |
+| React frontend (Vite) | `npm start --prefix client` | 3000 |
 
-Open `http://localhost:3000`. The bundled ActiveMQ examples run separately from the chat application.
+Open `http://localhost:3000`. Vite uses port 3000 for local development and preview, matching the API and Socket.IO settings. Run `npm run build --prefix client` to create the production bundle in `client/dist`. The client reads `VITE_PUBLIC_FOLDER` from `client/.env` for profile image URLs. The bundled ActiveMQ examples run separately from the chat application.
 
 ## How local MongoDB works
 
