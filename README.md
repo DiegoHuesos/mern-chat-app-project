@@ -34,6 +34,12 @@ A React chat frontend with an Express API, MongoDB message storage, and Socket.I
 
 **MERN** stands for **MongoDB, Express, React, and Node.js**. In this repository, **the API** means the Express HTTP server at `http://localhost:8800/api`. The React interface runs on port `3000` during development, and live events use the separate Socket.IO server on port `8900`.
 
+### Socket.IO and WebSocket
+
+WebSocket is a protocol that keeps a two-way connection open between the browser and server. Socket.IO can use WebSocket as its transport and adds named events and automatic reconnection. It also supports HTTP long-polling when WebSocket is unavailable.
+
+ChatApp's sender emits a `sendMessage` event, and the Socket.IO server forwards a `getMessage` event to the recipient. A raw WebSocket client would need to implement the Socket.IO protocol to exchange those events.
+
 ## Software architecture
 
 ```mermaid
