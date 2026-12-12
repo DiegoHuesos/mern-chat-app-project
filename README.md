@@ -75,7 +75,7 @@ Run these commands in three separate terminals from the repository root.
 | Socket.IO | `npm start --prefix socket` | 8900 |
 | React frontend (Vite) | `npm start --prefix client` | 3000 |
 
-Open `http://localhost:3000`. Vite uses port 3000 for local development and preview, matching the API and Socket.IO settings. Run `npm run build --prefix client` to create the production bundle in `client/dist`. The client reads `VITE_PUBLIC_FOLDER` from `client/.env` for profile image URLs.
+Open `http://localhost:3000`. Vite uses port 3000 for local development and preview, matching the API and Socket.IO settings. Run `npm run build --prefix client` to create the production bundle in `client/dist`. Frontend service URLs are defined in `client/src/serviceUrls.js`. For a different local setup, set `VITE_API_ORIGIN` (without `/api`), `VITE_SOCKET_URL`, or `VITE_PUBLIC_FOLDER` (the profile image base URL) in `client/.env` and restart Vite. The API and Socket.IO servers must allow the frontend origin if it changes.
 
 ## Try a conversation
 
@@ -140,7 +140,7 @@ Both browsers use the same React app. When a user sends a message, the sender fi
 | `client/` | React application. `src/pages/messenger/` contains the chat screen and user search, and `vite.config.mjs` sets the frontend server options. |
 | `api/` | Express server. `index.js` starts the server, `routes/` handles HTTP requests, `models/` defines MongoDB documents, and `config/db.js` connects using `MONGO_URI`. |
 | `socket/` | Socket.IO server. `index.js` tracks connected users and forwards chat events. |
-| `activemq_client/`, `apache-activemq-5.16.4/`, and `startActiveMQ.bat` | Separate STOMP examples, bundled ActiveMQ files, and their Windows launcher. The chat uses Socket.IO for live delivery. |
+| `activemq_client/`, `apache-activemq-5.16.4/`, and `startActiveMQ.bat` | Optional STOMP examples, bundled ActiveMQ files, and their Windows launcher. Run `startActiveMQ.bat` only to start the bundled broker for those examples. The chat uses Socket.IO for live delivery. |
 | `docs/screenshots/` | Screenshots used in this README. |
 
 ## Database schema
@@ -187,3 +187,34 @@ A local MongoDB service keeps its data in a configured directory, so messages su
 
 - The chat flow passed in two browser sessions with Node.js 24.14 and npm 11.11. The initial run used a temporary MongoDB 7.0.24 instance and confirmed live delivery and history after a browser reload.
 - A separate test used MongoDB Community Server 8.0.40 as a Windows service. The API retrieved the same message, with its ID and text intact, after both MongoDB and the API restarted.
+
+## Roadmap
+
+ChatApp already supports registration with a username, email, and password, sign-in with email and password, username search, direct conversations, and live messaging with saved history. The milestones below build on that flow.
+
+### 1. Account and profile management
+
+- Add password recovery with email verification and expiring, single-use reset links.
+- Let users update their first name, last name, bio, caption, and profile picture.
+- Add Google and X (Twitter) sign-in and account linking.
+- Add account deletion with re-authentication and define what happens to shared messages.
+
+### 2. Contacts and conversations
+
+- Add a browsable, paginated user list alongside username search.
+- Let users favorite contacts so their conversations appear first.
+- Let each user move conversations out of their main list into an archive, then restore them when needed.
+- Let senders edit their messages and notify the recipient in real time.
+- Add file attachments with type and size validation. Use Amazon S3 for attachments and profile images.
+
+### 3. Production readiness
+
+- Authenticate API requests and Socket.IO connections on the server. Derive the sender from the authenticated session and check conversation membership before allowing users to read, send, or edit messages.
+- Add API integration tests for registration, sign-in, recovery, profiles, user search, and conversations. Verify that unauthenticated users and non-members are denied access.
+- Extract reusable Socket.IO logic for authenticated connections, recipient routing, and reconnection. Automate a two-session browser test for delivery, reconnects, and saved history.
+
+### 4. Deployment
+
+- Start with one host that serves the built React frontend and runs Express and Socket.IO. Use HTTPS and a host that supports long-lived connections.
+- Use persistent MongoDB storage, configure backups, and verify that a backup can be restored. Keep credentials in deployment secrets or environment variables.
+- Use Docker if it helps make local setup or deployment repeatable. Add object storage, such as Amazon S3, when file attachments or profile uploads need it.
