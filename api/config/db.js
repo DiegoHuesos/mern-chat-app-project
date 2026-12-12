@@ -5,10 +5,7 @@ function connectDB() {
     if (!uri) {
         throw new Error('Set MONGO_URI before starting ChatApp.');
     }
-    return mongoose.connect(uri, {
-        useUnifiedTopology: true,
-        useNewUrlParser: true,
-    });
+    return mongoose.connect(uri);
 }
 
 module.exports = connectDB;

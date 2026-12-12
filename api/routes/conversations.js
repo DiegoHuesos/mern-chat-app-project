@@ -21,7 +21,7 @@ router.post("/", async (req, res) => {
     const conversation = await Conversation.findOneAndUpdate(
       { pairKey },
       { $setOnInsert: { pairKey, members: ids } },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: "after" }
     );
     res.json(conversation);
   } catch (error) {
