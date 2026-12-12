@@ -53,6 +53,8 @@ When you send a message, the React client calls the Express API. The API uses Mo
 
 A local MongoDB service stores data in its configured directory. Messages survive app and database restarts when you keep that directory. The original browser test used a temporary MongoDB instance and verified both live delivery and history after a browser reload.
 
+In a separate persistence test, MongoDB Community Server 8.0.40 ran as a Windows service. ChatApp saved a message through its API, then retrieved the same message with its ID and text intact after both the MongoDB service and the ChatApp API restarted.
+
 ## Try a conversation
 
 1. Create two test accounts. Sign in with each account in a separate browser profile so the sessions have separate local storage.
