@@ -20,6 +20,45 @@ A React chat frontend with an Express API, MongoDB message storage, and Socket.I
 
 ![ChatApp shows a matching user after searching for Bob](docs/screenshots/friend-search.png)
 
+## Technologies
+
+| Technology | Role in ChatApp |
+| --- | --- |
+| MongoDB | The document database. It stores users, conversations, and message history. |
+| Express | The Node.js framework that defines the HTTP routes for registration, login, user search, conversations, and messages. |
+| React | The browser UI for signing in, finding users, and chatting. |
+| Node.js | The JavaScript runtime that runs the Express API and the Socket.IO server as separate processes. |
+| Mongoose | The library the Express API uses to query MongoDB and define document schemas. |
+| Socket.IO | The event-based connection between browsers and the real-time server. It tracks connected users and forwards new messages to the intended recipient. |
+| Vite | The frontend development server and build tool. It serves React during development and builds the production files in `client/dist`. |
+
+**MERN** stands for **MongoDB, Express, React, and Node.js**. In this repository, **the API** means the Express HTTP server at `http://localhost:8800/api`. The React interface runs on port `3000` during development, and live events use the separate Socket.IO server on port `8900`.
+
+## Software architecture
+
+```mermaid
+flowchart LR
+    Vite["Vite dev server · 3000"] -->|Serves React| Sender["Sender browser"]
+    Vite -->|Serves React| Recipient["Recipient browser"]
+    Sender <-->|"HTTP · search, conversations, save message"| API["Express API · 8800"]
+    Recipient <-->|"HTTP · conversations and message history"| API
+    API <-->|"Mongoose reads and writes"| Mongo["MongoDB · 27017"]
+    Sender -->|"sendMessage after the API confirms the save"| Socket["Socket.IO server · 8900"]
+    Socket -->|"getMessage to the connected recipient"| Recipient
+```
+
+Both browsers use the same React app. When a user sends a message, the sender first submits it to the API. After MongoDB stores it and the API confirms the save, the sender emits a Socket.IO event for live delivery. The recipient can also load the saved message through the API when opening the conversation later.
+
+## Project structure
+
+| Path | Purpose |
+| --- | --- |
+| `client/` | React application. `src/pages/messenger/` contains the chat screen and user search, and `vite.config.mjs` sets the frontend server options. |
+| `api/` | Express server. `index.js` starts the server, `routes/` handles HTTP requests, `models/` defines MongoDB documents, and `config/db.js` connects using `MONGO_URI`. |
+| `socket/` | Socket.IO server. `index.js` tracks connected users and forwards chat events. |
+| `activemq_client/`, `apache-activemq-5.16.4/`, and `startActiveMQ.bat` | Separate STOMP examples, bundled ActiveMQ files, and their Windows launcher. The chat uses Socket.IO for live delivery. |
+| `docs/screenshots/` | Screenshots used in this README. |
+
 ## Run locally
 
 ### Requirements
@@ -61,13 +100,13 @@ Run these commands in three separate terminals from the repository root.
 | Socket.IO | `npm start --prefix socket` | 8900 |
 | React frontend (Vite) | `npm start --prefix client` | 3000 |
 
-Open `http://localhost:3000`. Vite uses port 3000 for local development and preview, matching the API and Socket.IO settings. Run `npm run build --prefix client` to create the production bundle in `client/dist`. The client reads `VITE_PUBLIC_FOLDER` from `client/.env` for profile image URLs. The bundled ActiveMQ examples run separately from the chat application.
+Open `http://localhost:3000`. Vite uses port 3000 for local development and preview, matching the API and Socket.IO settings. Run `npm run build --prefix client` to create the production bundle in `client/dist`. The client reads `VITE_PUBLIC_FOLDER` from `client/.env` for profile image URLs.
 
 ## How local MongoDB works
 
 `mongod` is the database server. In `mongodb://127.0.0.1:27017/chatapp`, the address points to your computer, the port is MongoDB's default, and `chatapp` is the database name. MongoDB creates the database and its collections as the app first stores data.
 
-When you send a message, the React client calls the Express API. The API uses Mongoose to save the message, including the sender and conversation, in the `messages` collection. After the API confirms the save, the sender emits a Socket.IO event for live delivery. When you reopen the conversation, the API reads the saved history from MongoDB.
+The `messages` collection stores each message with its sender and conversation ID.
 
 A local MongoDB service stores data in its configured directory. Messages survive app and database restarts when you keep that directory. The original browser test used a temporary MongoDB instance and verified both live delivery and history after a browser reload.
 
