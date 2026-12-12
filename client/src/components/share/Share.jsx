@@ -1,3 +1,4 @@
+import { IMAGE_BASE_URL } from "../../serviceUrls";
 import "./share.css";
 import {
   PermMedia,
@@ -12,7 +13,6 @@ import axios from "axios";
 
 export default function Share() {
   const { user } = useContext(AuthContext);
-  const PF = import.meta.env.VITE_PUBLIC_FOLDER;
   const desc = useRef();
   const [file, setFile] = useState(null);
 
@@ -47,8 +47,8 @@ export default function Share() {
             className="shareProfileImg"
             src={
               user.profilePicture
-                ? PF + user.profilePicture
-                : PF + "person/noAvatar.png"
+                ? IMAGE_BASE_URL + user.profilePicture
+                : IMAGE_BASE_URL + "person/noAvatar.png"
             }
             alt=""
           />

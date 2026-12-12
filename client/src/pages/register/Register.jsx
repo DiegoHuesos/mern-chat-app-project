@@ -1,7 +1,7 @@
 import axios from "axios";
 import { useRef } from "react";
 import "./register.css";
-import { useHistory } from "react-router";
+import { Link, useHistory } from "react-router-dom";
 
 export default function Register() {
   const username = useRef();
@@ -71,7 +71,9 @@ export default function Register() {
             <button className="loginButton" type="submit">
               Sign Up
             </button>
-            <button className="loginRegisterButton">Log into Account</button>
+            <Link className="loginRegisterButton" to="/login">
+              Log into Account
+            </Link>
           </form>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { useContext, useRef } from "react";
 import "./login.css";
+import { Link } from "react-router-dom";
 import { loginCall } from "../../apiCalls";
 import { AuthContext } from "../../context/AuthContext";
 import { CircularProgress } from "@material-ui/core";
@@ -51,13 +52,9 @@ export default function Login() {
               )}
             </button>
             <span className="loginForgot">Forgot Password?</span>
-            <button className="loginRegisterButton">
-              {isFetching ? (
-                <CircularProgress color="white" size="20px" />
-              ) : (
-                "Create a New Account"
-              )}
-            </button>
+            <Link className="loginRegisterButton" to="/register">
+              Create a New Account
+            </Link>
           </form>
         </div>
       </div>

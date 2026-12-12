@@ -1,3 +1,4 @@
+import { IMAGE_BASE_URL } from "../../serviceUrls";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import "./chatOnline.css";
@@ -5,7 +6,6 @@ import "./chatOnline.css";
 export default function ChatOnline({ onlineUsers, currentId, setCurrentChat }) {
   const [friends, setFriends] = useState([]);
   const [onlineFriends, setOnlineFriends] = useState([]);
-  const PF = import.meta.env.VITE_PUBLIC_FOLDER;
 
   useEffect(() => {
     const getFriends = async () => {
@@ -40,8 +40,8 @@ export default function ChatOnline({ onlineUsers, currentId, setCurrentChat }) {
               className="chatOnlineImg"
               src={
                 o?.profilePicture
-                  ? PF + o.profilePicture
-                  : PF + "person/noAvatar.png"
+                  ? IMAGE_BASE_URL + o.profilePicture
+                  : IMAGE_BASE_URL + "person/noAvatar.png"
               }
               alt=""
             />

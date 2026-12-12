@@ -4,7 +4,9 @@ import ReactDOM from "react-dom";
 import App from "./App";
 import { AuthContextProvider } from "./context/AuthContext";
 
-axios.defaults.baseURL = 'http://localhost:8800/api';
+import { API_BASE_URL } from "./serviceUrls";
+
+axios.defaults.baseURL = API_BASE_URL;
 
 ReactDOM.render(
   <React.StrictMode>

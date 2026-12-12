@@ -1,3 +1,4 @@
+import { IMAGE_BASE_URL } from "../../serviceUrls";
 import "./rightbar.css";
 import { Users } from "../../dummyData";
 import Online from "../online/Online";
@@ -8,7 +9,6 @@ import { AuthContext } from "../../context/AuthContext";
 import { Add, Remove } from "@material-ui/icons";
 
 export default function Rightbar({ user }) {
-  const PF = import.meta.env.VITE_PUBLIC_FOLDER;
   const [friends, setFriends] = useState([]);
   const { user: currentUser, dispatch } = useContext(AuthContext);
   const [followed, setFollowed] = useState(
@@ -106,8 +106,8 @@ export default function Rightbar({ user }) {
                 <img
                   src={
                     friend.profilePicture
-                      ? PF + friend.profilePicture
-                      : PF + "person/noAvatar.png"
+                      ? IMAGE_BASE_URL + friend.profilePicture
+                      : IMAGE_BASE_URL + "person/noAvatar.png"
                   }
                   alt=""
                   className="rightbarFollowingImg"

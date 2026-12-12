@@ -1,3 +1,4 @@
+import { IMAGE_BASE_URL } from "../../serviceUrls";
 import "./profile.css";
 import Topbar from "../../components/topbar/Topbar";
 import Sidebar from "../../components/sidebar/Sidebar";
@@ -8,7 +9,6 @@ import axios from "axios";
 import { useParams } from "react-router";
 
 export default function Profile() {
-  const PF = import.meta.env.VITE_PUBLIC_FOLDER;
   const [user, setUser] = useState({});
   const username = useParams().username;
 
@@ -32,8 +32,8 @@ export default function Profile() {
                 className="profileCoverImg"
                 src={
                   user.coverPicture
-                    ? PF + user.coverPicture
-                    : PF + "person/noCover.png"
+                    ? IMAGE_BASE_URL + user.coverPicture
+                    : IMAGE_BASE_URL + "person/noCover.png"
                 }
                 alt=""
               />
@@ -41,8 +41,8 @@ export default function Profile() {
                 className="profileUserImg"
                 src={
                   user.profilePicture
-                    ? PF + user.profilePicture
-                    : PF + "person/noAvatar.png"
+                    ? IMAGE_BASE_URL + user.profilePicture
+                    : IMAGE_BASE_URL + "person/noAvatar.png"
                 }
                 alt=""
               />

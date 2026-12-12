@@ -4,45 +4,29 @@ const io = require("socket.io")(8900, {
   },
 });
 
-let users = [];
+const usersBySocket = new Map();
 
-const addUser = (userId, socketId) => {
-  !users.some((user) => user.userId === userId) &&
-    users.push({ userId, socketId });
-};
-
-const removeUser = (socketId) => {
-  users = users.filter((user) => user.socketId !== socketId);
-};
-
-const getUser = (userId) => {
-  return users.find((user) => user.userId === userId);
-};
+function publishUsers() {
+  const users = Array.from(usersBySocket, ([socketId, userId]) => ({ userId, socketId }));
+  io.emit("getUsers", users);
+}
 
 io.on("connection", (socket) => {
-  //when ceonnect
-  console.log("a user connected.");
-
-  //take userId and socketId from user
   socket.on("addUser", (userId) => {
-    addUser(userId, socket.id);
-    io.emit("getUsers", users);
+    usersBySocket.set(socket.id, userId);
+    publishUsers();
   });
 
-  //send and get message
   socket.on("sendMessage", ({ senderId, receiverId, text }) => {
-    const user = getUser(receiverId);
-    if (!user) return;
-    io.to(user.socketId).emit("getMessage", {
-      senderId,
-      text,
-    });
+    const recipients = Array.from(usersBySocket)
+      .filter(([, userId]) => userId === receiverId)
+      .map(([socketId]) => socketId);
+    if (recipients.length) {
+      io.to(recipients).emit("getMessage", { senderId, text });
+    }
   });
 
-  //when disconnect
   socket.on("disconnect", () => {
-    console.log("a user disconnected!");
-    removeUser(socket.id);
-    io.emit("getUsers", users);
+    if (usersBySocket.delete(socket.id)) publishUsers();
   });
 });

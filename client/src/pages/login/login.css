@@ -80,6 +80,11 @@
 }
 
 .loginRegisterButton{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    text-decoration: none;
     width: 60%;
     align-self: center;
     height: 50px;

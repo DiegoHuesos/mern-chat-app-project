@@ -1,3 +1,4 @@
+import { IMAGE_BASE_URL } from "../../serviceUrls";
 import "./post.css";
 import { MoreVert } from "@material-ui/icons";
 import { useContext, useEffect, useState } from "react";
@@ -10,7 +11,6 @@ export default function Post({ post }) {
   const [like, setLike] = useState(post.likes.length);
   const [isLiked, setIsLiked] = useState(false);
   const [user, setUser] = useState({});
-  const PF = import.meta.env.VITE_PUBLIC_FOLDER;
   const { user: currentUser } = useContext(AuthContext);
 
   useEffect(() => {
@@ -42,8 +42,8 @@ export default function Post({ post }) {
                 className="postProfileImg"
                 src={
                   user.profilePicture
-                    ? PF + user.profilePicture
-                    : PF + "person/noAvatar.png"
+                    ? IMAGE_BASE_URL + user.profilePicture
+                    : IMAGE_BASE_URL + "person/noAvatar.png"
                 }
                 alt=""
               />
@@ -57,19 +57,19 @@ export default function Post({ post }) {
         </div>
         <div className="postCenter">
           <span className="postText">{post?.desc}</span>
-          <img className="postImg" src={PF + post.img} alt="" />
+          <img className="postImg" src={IMAGE_BASE_URL + post.img} alt="" />
         </div>
         <div className="postBottom">
           <div className="postBottomLeft">
             <img
               className="likeIcon"
-              src={`${PF}like.png`}
+              src={`${IMAGE_BASE_URL}like.png`}
               onClick={likeHandler}
               alt=""
             />
             <img
               className="likeIcon"
-              src={`${PF}heart.png`}
+              src={`${IMAGE_BASE_URL}heart.png`}
               onClick={likeHandler}
               alt=""
             />

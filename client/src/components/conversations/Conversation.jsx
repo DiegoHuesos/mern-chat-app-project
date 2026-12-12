@@ -1,10 +1,10 @@
+import { IMAGE_BASE_URL } from "../../serviceUrls";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import "./conversation.css";
 
 export default function Conversation({ conversation, currentUser }) {
   const [user, setUser] = useState(null);
-  const PF = import.meta.env.VITE_PUBLIC_FOLDER;
 
   useEffect(() => {
     const friendId = conversation.members.find((m) => m !== currentUser._id);
@@ -26,8 +26,8 @@ export default function Conversation({ conversation, currentUser }) {
         className="conversationImg"
         src={
           user?.profilePicture
-            ? PF + user.profilePicture
-            : PF + "person/noAvatar.png"
+            ? IMAGE_BASE_URL + user.profilePicture
+            : IMAGE_BASE_URL + "person/noAvatar.png"
         }
         alt=""
       />
