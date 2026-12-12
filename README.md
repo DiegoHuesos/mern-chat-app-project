@@ -54,13 +54,28 @@ ChatApp's sender emits a `sendMessage` event, and the Socket.IO server forwards 
 
 ```mermaid
 flowchart LR
-    Vite["Vite dev server · 3000"] -->|Serves React| Sender["Sender browser"]
-    Vite -->|Serves React| Recipient["Recipient browser"]
-    Sender <-->|"HTTP · search, conversations, save message"| API["Express API · 8800"]
+    subgraph Clients["Client side · React in the browser"]
+        Sender["Sender browser"]
+        Recipient["Recipient browser"]
+    end
+
+    subgraph Servers["Server side · Local development services"]
+        Vite["Vite dev server · 3000"]
+        API["Express API · 8800"]
+        Socket["Socket.IO server · 8900"]
+        Mongo["MongoDB · 27017"]
+    end
+
+    Vite -->|Serves React| Sender
+    Vite -->|Serves React| Recipient
+    Sender <-->|"HTTP · search, conversations, save message"| API
     Recipient <-->|"HTTP · conversations and message history"| API
-    API <-->|"Mongoose reads and writes"| Mongo["MongoDB · 27017"]
-    Sender -->|"sendMessage after the API confirms the save"| Socket["Socket.IO server · 8900"]
+    API <-->|"Mongoose reads and writes"| Mongo
+    Sender -->|"sendMessage after the API confirms the save"| Socket
     Socket -->|"getMessage to the connected recipient"| Recipient
+
+    style Clients stroke:#6b7280,stroke-width:2px,stroke-dasharray:6 4
+    style Servers stroke:#6b7280,stroke-width:2px,stroke-dasharray:6 4
 ```
 
 Both browsers use the same React app. When a user sends a message, the sender first submits it to the API. After MongoDB stores it and the API confirms the save, the sender emits a Socket.IO event for live delivery. The recipient can also load the saved message through the API when opening the conversation later.
