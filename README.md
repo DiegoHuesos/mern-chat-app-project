@@ -18,7 +18,17 @@ A React chat frontend with an Express API, MongoDB message storage, and Socket.I
 
 ### Friend search
 
-![ChatApp shows a matching user after searching for Bob](docs/screenshots/friend-search.png)
+![ChatApp finds Diego after searching for Di](docs/screenshots/friend-search.png)
+
+### Messaging between two sessions
+
+Juan sends the first message. The conversation appears in Diego's list before he opens it.
+
+![Juan's first message and the conversation entry in Diego's session](docs/screenshots/chat-first-message.png)
+
+Diego opens the conversation and replies. The reply appears in both sessions.
+
+![Juan and Diego see the same conversation in two browser sessions](docs/screenshots/chat-reply.png)
 
 ## Technologies
 
