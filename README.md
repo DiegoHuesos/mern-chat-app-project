@@ -179,7 +179,19 @@ erDiagram
     }
 ```
 
-The API uses the IDs in `members`, `conversationId`, and `sender` to connect documents. These links are application-level references. A sparse unique index on `pairKey` prevents duplicate direct chats created concurrently and allows older conversations without that field.
+### How direct conversations are identified
+
+- **`members`** stores the two participant IDs. The API uses this array to list all conversations for a user and to look up an existing chat between two users.
+- **`pairKey`** is a string derived from those same IDs. The API sorts the IDs and joins them with a colon, so either user can start the chat and get the same key.
+
+| Who starts the chat | IDs in the request | Sorted IDs | `pairKey` |
+| --- | --- | --- | --- |
+| A starts a chat with B | `[A, B]` | `[A, B]` | `A:B` |
+| B starts a chat with A | `[B, A]` | `[A, B]` | `A:B` |
+
+If the conversation already exists, the API returns its ID and both users see the same message history. If both users try to create it at the same time, MongoDB's unique index on `pairKey` prevents duplicate records. The index is sparse, so older conversations without a key can still be found through `members`.
+
+Messages link to the conversation through `conversationId` and to the sending user through `sender`. These are application-level references.
 
 A local MongoDB service keeps its data in a configured directory, so messages survive service restarts when that directory is retained.
 
